@@ -605,7 +605,7 @@
           </div>
           <div class="stage-row">
             <span class="status-badge status-good" id="status4">● SECURE</span>
-            <button class="run-btn" id="btn4" onclick="attack4.run()">▶ Run live simulation (~37s)</button>
+            <button class="run-btn" id="btn4" onclick="attack4.run()">▶ Run live simulation (~29s)</button>
           </div>
           <div class="phase-dots" id="pdots4">
             <span class="phase-dot" id="p4-dot1" onclick="attack4.jump(0)"></span><span class="phase-dot" id="p4-dot2" onclick="attack4.jump(1)"></span><span class="phase-dot" id="p4-dot3" onclick="attack4.jump(2)"></span><span class="phase-dot" id="p4-dot4" onclick="attack4.jump(3)"></span>
@@ -968,7 +968,7 @@ const a3Phases = [
 const attack3 = createStepper({phases:a3Phases, holdMs:[6000,18000,5000,20000,8000], btnId:'btn3', statusId:'status3', capId:'cap3', dotPrefix:'p3', playLabel:'▶ Run live simulation (~57s)', replayLabel:'↻ Replay simulation'});
 
 // ============================================================
-// ATTACK 4 — ROGUE DEVICE (4 phases, ~37s) — explicit per-packet sends + MAC compare
+// ATTACK 4 — ROGUE DEVICE (4 phases, ~29s) — explicit per-packet sends + MAC compare
 // ============================================================
 function setDev4(label, mac, strokeColor){
   document.getElementById('dev4-label').textContent=label;
@@ -1011,43 +1011,8 @@ const a4Phases = [
       setResult4('Ping: Success','var(--good)');
       compareOpacity(0);
     }},
-  { status:{cls:'status-attack', text:'● REJECTED'},
-    caption:'<b>Phase 3/4 — Rejected.</b> PC0 2-3 messages bhejne ki koshish kar raha hai, lekin port tak pahunch kar hi ruk rahe hain — aage accept nahi ho rahe.',
-    render(isJump, addOngoing){
-      setDev4('PC0 ⚠','MAC: 000A.4106.A317 (unknown)','var(--critical)');
-      setPort4('Comparing MAC…','var(--warning)','1');
-      setResult4('No reply','var(--warning)');
-      compareOpacity(0);
-      function rejectOnce(){
-        spawnPacket('svg4','packets4',140,86,220,86,700,'var(--critical)',()=>{
-          spawnPacket('svg4','packets4',220,86,170,110,500,'var(--critical)');
-        });
-      }
-      rejectOnce();
-      if(!isJump){ setTimeout(rejectOnce,1900); setTimeout(rejectOnce,3800); }
-    }},
-  { status:{cls:'status-attack', text:'● PORT SHUTDOWN'},
-    caption:'<b>Phase 4/4 — Violation!</b> Switch ne MAC compare kiya — locked MAC PC-Guest ka, incoming MAC PC0 ka, match nahi hua. Port turant Secure-shutdown.',
-    render(isJump, addOngoing){
-      setDev4('PC0 ⚠','MAC: 000A.4106.A317 (unknown)','var(--critical)');
-      if(isJump){
-        compareOpacity(0);
-        setPort4('Secure-shutdown','var(--critical)','1');
-        setResult4('Request timed out','var(--critical)');
-      } else {
-        setPort4('Comparing MAC…','var(--warning)','1');
-        setResult4('No reply','var(--warning)');
-        compareOpacity(0);
-        setTimeout(()=>compareOpacity(1), 600);
-        setTimeout(()=>{
-          compareOpacity(0);
-          setPort4('Secure-shutdown','var(--critical)','1');
-          setResult4('Request timed out','var(--critical)');
-        }, 3200);
-      }
-    }}
-];
-const attack4 = createStepper({phases:a4Phases, holdMs:[9000,7000,9000,12000], btnId:'btn4', statusId:'status4', capId:'cap4', dotPrefix:'p4', playLabel:'▶ Run live simulation (~37s)', replayLabel:'↻ Replay simulation'});
+  { status:{cls:'status-attack', text:'● PORT SHUTDOWN'}, caption:'<b>Phase 3/4 — MAC check.</b> PC0 ek hi message bhejta hai. Switch usse port tak aane deta hai, phir ruk kar compare karta hai — locked MAC PC-Guest ka, incoming MAC PC0 ka, match nahi hua. Port turant Secure-shutdown.', render(isJump, addOngoing){ setDev4('PC0 ⚠','MAC: 000A.4106.A317 (unknown)','var(--critical)'); if(isJump){ compareOpacity(0); setPort4('Secure-shutdown','var(--critical)','1'); setResult4('Request timed out','var(--critical)'); } else { setPort4('Checking…','var(--warning)','1'); setResult4('Checking…','var(--warning)'); compareOpacity(0); spawnPacket('svg4','packets4',140,86,220,86,700,'var(--critical)',()=>{ setTimeout(()=>compareOpacity(1), 250); setTimeout(()=>{ compareOpacity(0); setPort4('Secure-shutdown','var(--critical)','1'); setResult4('Request timed out','var(--critical)'); }, 3000); }); } }}, { status:{cls:'status-attack', text:'● BLOCKED'}, caption:'<b>Phase 4/4 — Already down.</b> Port already Secure-shutdown hai. PC0 ab jitni bhi pings bheje, wo port tak pahunchte hi bounce ho jaati hain — dobara MAC compare nahi hota, link hi down hai.', render(isJump, addOngoing){ setDev4('PC0 ⚠','MAC: 000A.4106.A317 (unknown)','var(--critical)'); setPort4('Secure-shutdown','var(--critical)','1'); setResult4('Request timed out','var(--critical)'); compareOpacity(0); function rejectOnce(){ spawnPacket('svg4','packets4',140,86,220,86,500,'var(--critical)',()=>{ spawnPacket('svg4','packets4',220,86,170,110,400,'var(--critical)'); }); } rejectOnce(); if(!isJump){ setTimeout(rejectOnce,1400); setTimeout(rejectOnce,2800); } }}];
+const attack4 = createStepper({phases:a4Phases, holdMs:[9000,7000,6500,6000], btnId:'btn4', statusId:'status4', capId:'cap4', dotPrefix:'p4', playLabel:'▶ Run live simulation (~29s)', replayLabel:'↻ Replay simulation'});
 </script>
 </body>
 </html>
