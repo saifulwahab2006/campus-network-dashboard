@@ -35,4 +35,4 @@ st.markdown(
 
 html_path = Path(__file__).parent / "evidence-dashboard-deploy.html"
 html = html_path.read_text(encoding="utf-8")
-components.html(html, height=9000, scrolling=False)
+components.html(html, height=8000, scrolling=False)
